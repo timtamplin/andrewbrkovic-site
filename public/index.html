@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andrew Brkovic</title>
-<meta name="description" content="Product owner in Toronto. I build small software I use every day, and write about what actually happens when an AI product meets real customers.">
+<meta name="description" content="Product owner in Toronto. I build software I use every day, and write about what actually happens when an AI product meets real customers.">
 <meta property="og:title" content="Andrew Brkovic">
-<meta property="og:description" content="Product owner in Toronto. I build small software I use every day, and write about what actually happens when an AI product meets real customers.">
+<meta property="og:description" content="Product owner in Toronto. I build software I use every day, and write about what actually happens when an AI product meets real customers.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="/style.css?v=3">
-<script src="/app.js?v=3" defer></script>
+<link rel="stylesheet" href="/style.css?v=4">
+<script src="/app.js?v=4" defer></script>
 </head>
 <body>
 <main>
@@ -30,10 +30,10 @@
     </section>
 
     <p class="lede">
-      Product owner in Toronto. I build small software I use every day, and write
-      about what actually happens when an AI product meets real customers — the
-      pricing change, the onboarding rebuild, the churn number that turns out to
-      be three numbers.
+      Product owner in Toronto. I build software I use every day, and write about
+      what actually happens when an AI product meets real customers — the pricing
+      change, the onboarding rebuild, the churn number that turns out to be three
+      numbers.
     </p>
     <p class="lede muted">
       Most writing about AI is about what it can do. This is about what it costs,
@@ -41,74 +41,18 @@
     </p>
   </header>
 
-  <section aria-labelledby="portfolio">
-    <h2 id="portfolio">Portfolio</h2>
-
-    <p class="section-note">
-      Three things I built because I wanted them to exist, and still use. Each one
-      is a set of refusals as much as a set of features.
-    </p>
-
-    <ul class="portfolio">
-
-      <li>
-        <h3><a href="https://music.brkovic.duckdns.org/">Front to Back</a></h3>
-        <p class="pitch">A music library that treats listening as a commitment:
-          76 albums heard from the first track to the last.</p>
-        <p class="body">
-          It started as a listening log and turned into a set of refusals. Dig,
-          the recommender, only draws from your own shelf — no feed, no algorithm,
-          so it can only resurface something you already own. "Didn't make it
-          through" is first-class data: an abandoned album is kept with the track
-          you stopped on, because giving up is an outcome worth recording. And
-          albums are played front to back, in order, because a tracklist is an
-          argument.
-        </p>
-        <p class="meta">Live · self-hosted · 76 albums</p>
-      </li>
-
-      <li>
-        <h3>Dropit</h3>
-        <p class="pitch">A bookmark, snippet and note manager that runs on your
-          own machine.</p>
-        <p class="body">
-          Browser bookmarks rot and notes apps want custody of your data, so I
-          built the small version: three save types, nested folders, and room for
-          whatever text you kept. Saving fires a background AI pass that tags the
-          item and files it — never blocking the save — and when it gets one
-          wrong there is an undo that restores the exact pre-AI state. An ingest
-          endpoint means an agent can file things for me without opening a
-          browser.
-        </p>
-        <p class="meta">In progress · not yet public</p>
-      </li>
-
-      <li>
-        <h3>Ops dashboard</h3>
-        <p class="pitch">One page for money, goals and tasks.</p>
-        <p class="body">
-          It reads my card statements and matches every line against what I
-          actually logged, flagging the charges I forgot to record and the ones
-          that never happened. Above that sits a net-worth line and a set of
-          milestones whose progress is computed from real task completion, so a
-          goal can't sit at 80% done forever. It's the page I check before
-          deciding anything about money.
-        </p>
-        <p class="meta">Private · running daily</p>
-      </li>
-
-    </ul>
-  </section>
-
-  <section aria-labelledby="writing">
-    <h2 id="writing">Writing</h2>
-    <ul class="pieces">
-      <li>
-        <span class="piece-title">Churn is three problems wearing one name</span>
-        <span class="meta">in progress</span>
-      </li>
-    </ul>
-  </section>
+  <nav class="index" aria-label="Sections">
+    <a class="idx" href="/portfolio/">
+      <span class="idx-label">Portfolio</span>
+      <span class="idx-note">Software I built because I wanted it to exist, and run
+        myself — nothing rented, nothing demoed.</span>
+    </a>
+    <a class="idx" href="/writing/">
+      <span class="idx-label">Writing</span>
+      <span class="idx-note">What an AI product costs, what breaks, and what nobody
+        measures.</span>
+    </a>
+  </nav>
 
   <footer>
     <a href="https://www.linkedin.com/in/andrewtamplin/">LinkedIn</a>
