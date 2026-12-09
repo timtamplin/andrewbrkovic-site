@@ -102,13 +102,31 @@ h2 {
 }
 
 .idx {
+  position: relative;
   display: block;
-  padding: 1.15rem 0;
+  padding: 1.15rem 2rem 1.15rem 0;
   border-bottom: 1px solid var(--rule);
   border-left: 0;
   border-right: 0;
   border-top: 0;
   text-decoration: none;
+}
+
+.idx::after {
+  content: "→";
+  position: absolute;
+  right: 0;
+  top: 1rem;
+  color: var(--muted);
+  font-size: 1rem;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.idx:hover::after { color: var(--accent); transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .idx::after { transition: none; }
+  .idx:hover::after { transform: none; }
 }
 
 .idx-label {
