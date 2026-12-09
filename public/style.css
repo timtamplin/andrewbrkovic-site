@@ -64,6 +64,51 @@ h2 {
 
 .muted { color: var(--muted); }
 
+.section-note {
+  margin: -0.25rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---- portfolio ---- */
+
+.portfolio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portfolio li {
+  padding: 1.5rem 0 1.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.portfolio li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.portfolio h3 {
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.3rem;
+}
+
+.portfolio .pitch {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+}
+
+.portfolio .body {
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  color: #3c4043;
+}
+
+.portfolio .meta {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
 .pieces {
   list-style: none;
   margin: 0;
