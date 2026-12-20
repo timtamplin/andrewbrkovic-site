@@ -17,6 +17,21 @@
     const titleEl = pill.querySelector(".np-title");
     const artistEl = pill.querySelector(".np-artist");
 
+    const STORE = "np-last";
+
+    function loadLast() {
+      try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; }
+    }
+
+    function saveLast(d) {
+      try {
+        localStorage.setItem(STORE, JSON.stringify({
+          title: d.title, artist: d.artist, album: d.album, art: d.art,
+          url: d.url, duration: d.duration || 0, at: Date.now(),
+        }));
+      } catch { /* storage blocked: fine, in-memory state still works */ }
+    }
+
     let state = null;
     let duration = 0;
     let progress = 0;
@@ -124,7 +139,24 @@
         const res = await fetch("/api/now-playing", { cache: "no-store" });
         const data = await res.json();
 
-        if (!data || !data.title) {
+        let next = null;
+        if (data && data.title) {
+          next = data;
+          if (data.playing || !data.lastPlayed) saveLast(data);
+        } else {
+          // Nothing on the player — hang on the last track we saw.
+          const last = loadLast();
+          if (last && last.title) {
+            next = {
+              title: last.title, artist: last.artist, album: last.album,
+              art: last.art, url: last.url, duration: last.duration || 0,
+              playing: false, progress: 0,
+              lastPlayed: new Date(last.at || Date.now()).toISOString(),
+            };
+          }
+        }
+
+        if (!next) {
           pill.hidden = true;
           pill.classList.remove("playing");
           state = null;
@@ -135,24 +167,24 @@
         const prev = state;
         const changed =
           !prev ||
-          prev.title !== data.title ||
-          prev.artist !== data.artist ||
-          !!prev.playing !== !!data.playing ||
-          prev.lastPlayed !== data.lastPlayed;
-        state = data;
-        duration = data.duration || 0;
-        progress = data.progress || 0;
+          prev.title !== next.title ||
+          prev.artist !== next.artist ||
+          !!prev.playing !== !!next.playing ||
+          prev.lastPlayed !== next.lastPlayed;
+        state = next;
+        duration = next.duration || 0;
+        progress = next.progress || 0;
         syncedAt = Date.now();
 
         if (changed) {
-          titleEl.textContent = data.title;
-          artistEl.textContent = data.artist;
-          if (data.art && art.getAttribute("src") !== data.art) art.src = data.art;
+          titleEl.textContent = next.title;
+          artistEl.textContent = next.artist;
+          if (next.art && art.getAttribute("src") !== next.art) art.src = next.art;
           if (isOpen) paintPop();
         }
 
         pill.hidden = false;
-        pill.classList.toggle("playing", !!data.playing);
+        pill.classList.toggle("playing", !!next.playing);
         if (isOpen) paintProgress();
       } catch {
         pill.hidden = true;
