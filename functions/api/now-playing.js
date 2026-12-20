@@ -1,5 +1,10 @@
 // Cloudflare Pages Function — GET /api/now-playing
 // Holds the Spotify credentials; the browser never sees them.
+//
+// When something is playing: returns the live track (playing: true).
+// When paused: returns the paused track (playing: false).
+// When the player is idle: returns the most recently played track
+// (playing: false, progress 0, lastPlayed timestamp) so the pill can stay.
 
 let cachedToken = null;
 let cachedExpiry = 0;
@@ -29,44 +34,70 @@ async function getAccessToken(env) {
   return cachedToken;
 }
 
+function json(body, headers) {
+  return new Response(JSON.stringify(body), { headers });
+}
+
+function trackBody(item, { playing, progress, lastPlayed }) {
+  const body = {
+    playing,
+    title: item.name,
+    artist: (item.artists || []).map((a) => a.name).join(", "),
+    album: item.album?.name ?? "",
+    art: item.album?.images?.[1]?.url ?? item.album?.images?.[0]?.url ?? "",
+    url: item.external_urls?.spotify ?? "",
+    progress: progress ?? 0,
+    duration: item.duration_ms ?? 0,
+  };
+  if (lastPlayed) body.lastPlayed = lastPlayed;
+  return body;
+}
+
 export async function onRequestGet({ env }) {
   const headers = {
     "Content-Type": "application/json",
     "Cache-Control": "public, max-age=20, s-maxage=20",
   };
 
-  const off = () => new Response(JSON.stringify({ playing: false }), { headers });
+  const none = () => json({ playing: false }, headers);
 
   try {
     const token = await getAccessToken(env);
+
     const res = await fetch(
       "https://api.spotify.com/v1/me/player/currently-playing?additional_types=track",
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    // 204 = nothing playing. Anything else unexpected = stay silent.
-    if (res.status !== 200) return off();
-    const j = await res.json();
+    if (res.status === 200) {
+      const j = await res.json();
+      if (j && j.item) {
+        // Playing or paused — both carry the item.
+        return json(
+          trackBody(j.item, { playing: !!j.is_playing, progress: j.progress_ms ?? 0 }),
+          headers
+        );
+      }
+    }
 
-    // Deliberately disclose nothing unless audio is actually playing:
-    // no "last played", no paused track, no device names.
-    if (!j || !j.is_playing || !j.item) return off();
-
-    const item = j.item;
-    return new Response(
-      JSON.stringify({
-        playing: true,
-        title: item.name,
-        artist: (item.artists || []).map((a) => a.name).join(", "),
-        album: item.album?.name ?? "",
-        art: item.album?.images?.[1]?.url ?? item.album?.images?.[0]?.url ?? "",
-        url: item.external_urls?.spotify ?? "",
-        progress: j.progress_ms ?? 0,
-        duration: item.duration_ms ?? 0,
-      }),
-      { headers }
+    // Nothing on the player — show the last thing that played.
+    const recent = await fetch(
+      "https://api.spotify.com/v1/me/player/recently-played?limit=1",
+      { headers: { Authorization: `Bearer ${token}` } }
     );
+    if (recent.status === 200) {
+      const data = await recent.json();
+      const entry = data?.items?.[0];
+      if (entry && entry.track) {
+        return json(
+          trackBody(entry.track, { playing: false, progress: 0, lastPlayed: entry.played_at }),
+          headers
+        );
+      }
+    }
+
+    return none();
   } catch {
-    return off();
+    return none();
   }
 }

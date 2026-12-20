@@ -424,6 +424,12 @@ footer a { border-bottom: 1px solid var(--rule); }
   border-bottom: 1px solid var(--rule);
 }
 
+.np-state {
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 /* ---- interior subhead : back link and pill on one row ---- */
 
 .subhead {

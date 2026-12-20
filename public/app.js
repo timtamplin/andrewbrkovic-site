@@ -33,6 +33,25 @@
         ? Math.min(duration, progress + (Date.now() - syncedAt))
         : progress;
 
+    const ago = (iso) => {
+      const ms = Date.now() - Date.parse(iso);
+      if (!isFinite(ms)) return "";
+      const mins = Math.round(ms / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + " min ago";
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
+      const days = Math.round(hrs / 24);
+      return days + (days === 1 ? " day ago" : " days ago");
+    };
+
+    const stateLabel = () => {
+      if (!state) return "";
+      if (state.playing) return "";
+      if (state.lastPlayed) return "Last played " + ago(state.lastPlayed);
+      return "Paused";
+    };
+
     function paintProgress() {
       const fill = pop.querySelector(".np-fill");
       if (!fill) return;
@@ -43,6 +62,10 @@
 
     function paintPop() {
       if (!state) return;
+      const controls = state.playing
+        ? '<div class="np-track"><i class="np-fill"></i></div>' +
+          '<div class="np-times"><span class="np-cur">0:00</span><span>' + mmss(duration) + "</span></div>"
+        : '<p class="np-state">' + esc(stateLabel()) + "</p>";
       pop.innerHTML =
         '<div class="np-row">' +
           '<img class="np-pop-art" src="' + esc(state.art) + '" alt="">' +
@@ -52,8 +75,7 @@
             (state.album ? "<span>" + esc(state.album) + "</span>" : "") +
           "</div>" +
         "</div>" +
-        '<div class="np-track"><i class="np-fill"></i></div>' +
-        '<div class="np-times"><span class="np-cur">0:00</span><span>' + mmss(duration) + "</span></div>" +
+        controls +
         '<a class="np-link" href="' + esc(state.url || "#") + '" target="_blank" rel="noopener">Open in Spotify ↗</a>';
       paintProgress();
     }
@@ -102,7 +124,7 @@
         const res = await fetch("/api/now-playing", { cache: "no-store" });
         const data = await res.json();
 
-        if (!data.playing) {
+        if (!data || !data.title) {
           pill.hidden = true;
           pill.classList.remove("playing");
           state = null;
@@ -110,7 +132,13 @@
           return;
         }
 
-        const changed = !state || state.title !== data.title || state.artist !== data.artist;
+        const prev = state;
+        const changed =
+          !prev ||
+          prev.title !== data.title ||
+          prev.artist !== data.artist ||
+          !!prev.playing !== !!data.playing ||
+          prev.lastPlayed !== data.lastPlayed;
         state = data;
         duration = data.duration || 0;
         progress = data.progress || 0;
@@ -124,7 +152,7 @@
         }
 
         pill.hidden = false;
-        pill.classList.add("playing");
+        pill.classList.toggle("playing", !!data.playing);
         if (isOpen) paintProgress();
       } catch {
         pill.hidden = true;
