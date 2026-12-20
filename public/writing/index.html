@@ -8,12 +8,25 @@
 <meta property="og:title" content="Writing — Andrew Brkovic">
 <meta property="og:description" content="Notes on what actually happens when an AI product meets real customers.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
+<script src="/app.js?v=6" defer></script>
 </head>
 <body>
 <main>
 
-  <a class="back" href="/">← Andrew Brkovic</a>
+  <div class="subhead">
+    <a class="back" href="/">← Andrew Brkovic</a>
+    <button class="np" id="now-playing" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Currently listening">
+      <span class="np-a"><img class="np-art" alt="" width="30" height="30" loading="lazy"></span>
+      <span class="np-t">
+        <b class="np-title"></b>
+        <span class="np-artist"></span>
+      </span>
+      <span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="np-pop" id="np-pop" hidden role="dialog" aria-label="Now playing"></div>
 
   <h1 class="page-title">Writing</h1>
 
