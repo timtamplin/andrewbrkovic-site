@@ -439,8 +439,10 @@ footer a { border-bottom: 1px solid var(--rule); }
 /* ---- activity ---- */
 
 .act-grid {
-  display: flex;
-  gap: 3px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
   margin: 0;
 }
 
@@ -450,14 +452,14 @@ footer a { border-bottom: 1px solid var(--rule); }
 .act-week {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .act-cell {
   display: block;
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3px;
   background: var(--rule);
 }
 
