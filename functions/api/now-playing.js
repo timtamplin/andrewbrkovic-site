@@ -38,6 +38,32 @@ function json(body, headers) {
   return new Response(JSON.stringify(body), { headers });
 }
 
+// Best-effort memory of the last track the function saw, kept in the
+// Cloudflare edge cache so a first-time visitor still sees the last song
+// when the player is idle (the browser also remembers its own copy).
+const LAST_KEY = "https://andrewbrkovic.com/__np-last";
+
+async function remember(body) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return;
+    await caches.default.put(
+      LAST_KEY,
+      new Response(JSON.stringify({ ...body, seenAt: Date.now() }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "max-age=172800" },
+      })
+    );
+  } catch { /* cache is optional */ }
+}
+
+async function recall() {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return null;
+    const r = await caches.default.match(LAST_KEY);
+    if (!r) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
 function trackBody(item, { playing, progress, lastPlayed }) {
   const body = {
     playing,
@@ -73,10 +99,9 @@ export async function onRequestGet({ env }) {
       const j = await res.json();
       if (j && j.item) {
         // Playing or paused — both carry the item.
-        return json(
-          trackBody(j.item, { playing: !!j.is_playing, progress: j.progress_ms ?? 0 }),
-          headers
-        );
+        const body = trackBody(j.item, { playing: !!j.is_playing, progress: j.progress_ms ?? 0 });
+        await remember(body);
+        return json(body, headers);
       }
     }
 
@@ -94,6 +119,20 @@ export async function onRequestGet({ env }) {
           headers
         );
       }
+    }
+
+    // Last track the function itself saw — works without the recently-played scope.
+    const last = await recall();
+    if (last && last.title) {
+      return json(
+        {
+          title: last.title, artist: last.artist, album: last.album,
+          art: last.art, url: last.url, duration: last.duration || 0,
+          playing: false, progress: 0,
+          lastPlayed: new Date(last.seenAt || Date.now()).toISOString(),
+        },
+        headers
+      );
     }
 
     return none();
