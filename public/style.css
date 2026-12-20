@@ -444,6 +444,9 @@ footer a { border-bottom: 1px solid var(--rule); }
   margin: 0;
 }
 
+.act-grid[hidden],
+.act-log[hidden] { display: none; }
+
 .act-week {
   display: flex;
   flex-direction: column;

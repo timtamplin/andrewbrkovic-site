@@ -198,6 +198,7 @@
           log.appendChild(li);
         }
         log.hidden = false;
+        actSec.hidden = false;
       } catch {
         /* stay quiet: the section stays hidden */
       }
